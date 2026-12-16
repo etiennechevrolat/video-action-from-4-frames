@@ -214,3 +214,8 @@ processed_data/
 # Challenge submissions + wandb run logs (regenerable, kept out of VCS)
 *.csv
 wandb/
+# OS
+.DS_Store
+
+# Challenge outputs
+submission*.csv

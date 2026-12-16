@@ -325,16 +325,11 @@ class R2Plus1D_TransformerHead(nn.Module):
         x = self.stage4(x)          # (B, 512, T,  7,  7)
 
 
-        # Pas de pool spatial : simplement flatten les 196 tokens temporels 
-        x= x.flatten(2)..transpose(1,2) # (B,T*H*W, 512)
+        # Pool spatial -> un token par frame
+        x = self.spatial_pool(x)               # (B, 512, T, 1, 1)
+        x = x.squeeze(-1).squeeze(-1)          # (B, 512, T)
+        x = x.permute(0, 2, 1).contiguous()    # (B, T, 512)
 
-        """
-        # Pool spatial -> tokens temporels
-        x = self.spatial_pool(x)    # (B, 512, T, 1, 1)
-        x = x.squeeze(-1).squeeze(-1)  # (B, 512, T)
-        x = x.permute(0, 2, 1).contiguous()  # (B, T, 512)
-        """
-        
         # Prepend CLS + pos embed
         cls = self.cls_token.expand(B, -1, -1)      # (B, 1, 512)
         x = torch.cat([cls, x], dim=1)              # (B, T+1, 512)

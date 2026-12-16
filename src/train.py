@@ -67,7 +67,7 @@ def build_model(cfg: DictConfig) -> nn.Module:
             lstm_hidden_size=int(hidden),
         )
     if name == "mvit_test_1":
-        from models.model1 import MViT_test_1
+        from models.model1_trackB import MViT_test_1
         freeze_backbone = cfg.model.get("freeze_backbone", False)
         return MViT_test_1(num_classes=num_classes, pretrained=pretrained, freeze_backbone=freeze_backbone)
 

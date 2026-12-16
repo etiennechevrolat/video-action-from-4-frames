@@ -5,7 +5,7 @@ val_dir, saved to figures/fig_trackA_confusion.png.
 
 By default it picks the checkpoint with the highest real_val_top1 in
 eval_results.json (i.e. the best from-scratch model). Override with:
-    python make_trackA_confusion.py best_model_v6_10.pt
+    python scripts/make_trackA_confusion.py best_model_v6_10.pt
 
 Needs torch + processed_data/val2/val (same setup as eval_all_ckpts.py).
 Run from the repo root.
@@ -23,7 +23,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "src"))
 
 import torch  # noqa: E402
@@ -40,7 +40,7 @@ FIG.mkdir(exist_ok=True)
 
 
 def pick_best_ckpt() -> str:
-    evals = json.loads((REPO / "eval_results.json").read_text())
+    evals = json.loads((REPO / "results" / "eval_results.json").read_text())
     evals = [e for e in evals if "real_val_top1" in e]
     best = max(evals, key=lambda e: e["real_val_top1"])
     print(f"best from-scratch ckpt: {best['path']} "

@@ -3,9 +3,8 @@ Evalue tous les best_model*.pt sur le REAL val (processed_data/val2/val) et
 écrit un JSON avec top-1, top-5, params, latency.
 
 Lancer depuis la racine du repo:
-    cd /users/eleves-a/2024/etienne.chevrolat/What_Happens_Next_CSC_43M04_EP_2026
     source .venv/bin/activate
-    PYTHONPATH=src python eval_all_ckpts.py
+    PYTHONPATH=src python scripts/eval_all_ckpts.py
 """
 from __future__ import annotations
 
@@ -18,7 +17,7 @@ import torch
 from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "src"))
 
 from dataset.video_dataset import VideoFrameDataset, collect_video_samples  # noqa: E402
@@ -27,7 +26,7 @@ from utils import build_transforms  # noqa: E402
 
 
 VAL_DIR = REPO / "processed_data" / "val2" / "val"
-OUT_JSON = REPO / "eval_results.json"
+OUT_JSON = REPO / "results" / "eval_results.json"
 
 
 def evaluate_ckpt(ckpt_path: Path, device: torch.device, batch_size: int = 16) -> dict:

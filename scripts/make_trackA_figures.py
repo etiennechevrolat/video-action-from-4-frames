@@ -13,7 +13,7 @@ Outputs (300 dpi PNG) into figures/:
     fig_trackA_mae_pretrain.png    self-supervised MAE reconstruction loss
 
 Run from the repo root:
-    python make_trackA_figures.py
+    python scripts/make_trackA_figures.py
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parent.parent
 FIG = REPO / "figures"
 FIG.mkdir(exist_ok=True)
 
@@ -61,7 +61,7 @@ BASELINES = {
 
 
 def load_json(name):
-    return json.loads((REPO / name).read_text())
+    return json.loads((REPO / "results" / name).read_text())
 
 
 # ───────────────────────── Figure 1: acc vs params ──────────────────────────
@@ -72,7 +72,7 @@ def fig_acc_vs_params(evals):
             continue
         by_fam.setdefault(r["model_name"], []).append(r)
 
-    fig, ax = plt.subplots(figsize=(4.0, 3.4))
+    fig, ax = plt.subplots(figsize=(5.6, 3.4))
 
     # baselines as horizontal reference lines
     for i, (lbl, acc) in enumerate(BASELINES.items()):
@@ -95,11 +95,13 @@ def fig_acc_vs_params(evals):
                    linewidth=0.6, zorder=3, label=f"{FAMILY[fam]}  ({ys[bi]:.3f})")
 
     ax.set_xscale("log")
-    ax.set_xlabel("trainable parameters (M, log scale)")
-    ax.set_ylabel("held-out top-1 (val_dir)")
+    ax.set_xticks([15, 20, 30, 40, 60, 80], ["15", "20", "30", "40", "60", "80"])
+    ax.minorticks_off()
+    ax.set_xlabel("trainable parameters (millions, log scale)")
+    ax.set_ylabel("validation top-1")
     ax.set_ylim(0.18, 0.68)
-    ax.set_title("Track A: from-scratch accuracy vs. capacity", fontsize=9)
-    ax.legend(loc="center right", fontsize=6.8, framealpha=0.9)
+    ax.set_title("From-scratch models: accuracy against size", fontsize=9)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=6.8, frameon=False)
     out = FIG / "fig_trackA_acc_vs_params.png"
     fig.savefig(out)
     plt.close(fig)
@@ -129,8 +131,8 @@ def fig_model7_curves(curves):
         e, _, _, rv = cols(run)
         axL.plot(e, rv, color=c, lw=1.8, label=f"{lbl}  ($\\rightarrow${rv[-1]:.3f})")
     axL.set_xlabel("epoch")
-    axL.set_ylabel("held-out top-1 (val_dir)")
-    axL.set_title("LLDR is decisive for the MAE ViT-B", fontsize=9)
+    axL.set_ylabel("validation top-1")
+    axL.set_title("Layer-wise LR decay (LLDR) on the MAE ViT-B", fontsize=9)
     axL.legend(loc="lower right", fontsize=6.8)
 
     # --- Right: generalization gap on a clean full run ---
@@ -138,21 +140,16 @@ def fig_model7_curves(curves):
     e, tr, iv, rv = cols(run)
     axR.plot(e, tr, color="#DD8452", lw=1.6, label="train top-1 (MixUp inputs)")
     axR.plot(e, iv, color="#55A868", lw=1.6, label="internal-val top-1")
-    axR.plot(e, rv, color="#C44E52", lw=1.6, label="held-out top-1 (val_dir)")
+    axR.plot(e, rv, color="#C44E52", lw=1.6, label="official validation top-1")
     axR.fill_between(e, rv, iv, color="#55A868", alpha=0.12)
     gap = iv[-1] - rv[-1]
-    axR.annotate(f"gap $\\approx${gap*100:.0f} pts",
-                 xy=(e[-1], (iv[-1] + rv[-1]) / 2),
-                 xytext=(e[-1] - 18, (iv[-1] + rv[-1]) / 2 + 0.06),
-                 fontsize=7.5, color="0.25",
-                 arrowprops=dict(arrowstyle="->", color="0.4", lw=0.8))
+    axR.text(e[-1] - 1, (iv[-1] + rv[-1]) / 2 + 0.01, f"gap: {gap*100:.0f} pts",
+             ha="right", va="center", fontsize=8, color="0.25")
     axR.set_xlabel("epoch")
     axR.set_ylabel("top-1")
-    axR.set_title("internal-val vs. held-out gap", fontsize=9)
+    axR.set_title("internal split vs. official validation", fontsize=9)
     axR.legend(loc="lower right", fontsize=6.8)
 
-    fig.suptitle("model7_A — VideoMAE-v2 pretrained ViT-B finetune (4 frames)",
-                 fontsize=9.5)
     out = FIG / "fig_trackA_model7_curves.png"
     fig.savefig(out)
     plt.close(fig)
